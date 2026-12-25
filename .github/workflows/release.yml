@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir dist
+          for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do
+            os=${target%/*} arch=${target#*/}
+            bin=imp
+            if [ "$os" = windows ]; then bin=imp.exe; fi
+            out="build/$os-$arch"
+            mkdir -p "$out"
+            GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "$out/$bin" ./cmd/imp
+            cp LICENSE "$out/"
+            if [ "$os" = windows ]; then
+              (cd "$out" && zip -q "$GITHUB_WORKSPACE/dist/imp_${os}_${arch}.zip" "$bin" LICENSE)
+            else
+              tar -czf "dist/imp_${os}_${arch}.tar.gz" -C "$out" "$bin" LICENSE
+            fi
+          done
+          cd dist && sha256sum imp_* > checksums.txt && cat checksums.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+
+  test-install:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: IMP_VERSION="$GITHUB_REF_NAME" sh install.sh
+      - run: ~/.local/bin/imp help

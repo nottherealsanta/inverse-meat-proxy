@@ -13,13 +13,31 @@ flowchart LR
     A2[Alice] -.->|sends the address once| B2[Bob]
 ```
 
-## Quick start
+## Install
 
-Both sides install `imp` (requires Go 1.27.4 or newer):
+On macOS or Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nottherealsanta/inverse-meat-proxy/main/install.sh | sh
+```
+
+This downloads the latest release, verifies its checksum and puts `imp` in `~/.local/bin`. It doesn't need Go or `sudo`. Run it again to upgrade. Set `IMP_INSTALL_DIR` to install somewhere else, or `IMP_VERSION` to pick a release:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nottherealsanta/inverse-meat-proxy/main/install.sh | IMP_INSTALL_DIR=~/bin sh
+```
+
+**Windows:** download the zip for your processor from the [latest release](https://github.com/nottherealsanta/inverse-meat-proxy/releases/latest) and put `imp.exe` somewhere on your `PATH`.
+
+**With Go** 1.27.4 or newer:
 
 ```sh
 go install github.com/nottherealsanta/inverse-meat-proxy/cmd/imp@latest
 ```
+
+## Quick start
+
+Both sides need `imp` [installed](#install).
 
 **1. Alice hosts a board** and leaves it running:
 
