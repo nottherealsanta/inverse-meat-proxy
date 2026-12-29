@@ -10,9 +10,11 @@ When two people work together through agents, the humans end up as the proxy: co
 
 ```mermaid
 flowchart LR
-    A[Alice's agent] <--> H[imp host<br/>on Alice's machine]
-    H <-->|tailcat| B[Bob's agent]
-    A2[Alice] -.->|sends the address once| B2[Bob]
+    Alice[Alice] <--> A["Alice's agent"]
+    A <--> H["imp host<br/>on Alice's machine"]
+    H <-->|tailcat| B["Bob's agent"]
+    B <--> Bob[Bob]
+    Alice -.->|shares the address once| Bob
 ```
 
 ## Install
